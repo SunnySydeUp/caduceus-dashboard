@@ -76,6 +76,8 @@ export interface DraftSync {
   idle(): Promise<void>;
   /** The composer is leaving: what it holds is saved. */
   dispose(): void;
+  /** The message went with what the composer held: the draft goes too. Also after the composer is gone (the first message of a new chat moves to its session before Hermes answers), so that the next new chat does not start with it. */
+  sent(): void;
 }
 
 const DRAFT = '/_caduceus/api/chat/draft';
@@ -317,6 +319,15 @@ export function createDraftSync({ profile, session, fetcher = (route, init) => f
         timer = undefined;
         enqueue(() => save());
       }
+    },
+    sent() {
+      timers.clear(timer);
+      timer = undefined;
+      local = { text: '', attachments: [] };
+      serverIds.clear();
+      unkept.clear();
+      publishUnkept();
+      enqueue(clear);
     },
   };
 }

@@ -279,8 +279,11 @@ function Composer({ chat, state, formRef, settings, reply, prefill, session }: {
       void chat.send(prompt, { attachments: files, onProgress: attached.step }).then((sent) => {
         setSending(false);
         // What Hermes refused stays marked on its chip, with the words; the rest can go again.
-        if (sent) attached.clear();
-        else {
+        if (sent) {
+          attached.clear();
+          // The composer may be gone already: the draft is still the sync's to delete.
+          draft.sync.sent();
+        } else {
           attached.keepFailedSteps();
           setText((current) => (current === '' ? prompt : current));
         }

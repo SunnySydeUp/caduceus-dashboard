@@ -209,6 +209,23 @@ describe('the composer’s draft sync', () => {
     expect(check.adopted).toEqual([content('Laptop words')]);
   });
 
+  test('a message sent from a new chat takes its draft with it, even when the composer was already closed: the next new chat starts empty', async () => {
+    const owner = await start();
+    const first = (await owner.device()).open('new');
+    await first.sync.load(content(''));
+    first.sync.change(content('Look at this', [attachment('plan.png', 'png', 'image', 'image/png')]));
+    first.sync.flush();
+    await first.sync.idle();
+    // The first message moves the chat to its session, which closes this composer before Hermes has answered.
+    first.sync.dispose();
+    first.sync.sent();
+    await first.sync.idle();
+
+    const next = (await owner.device()).open('new');
+    await next.sync.load(content(''));
+    expect(next.adopted).toEqual([]);
+  });
+
   test('what the server refuses stays in the page, with the reason: a secret in the text, an attachment that looks like credentials, read-only mode', async () => {
     const owner = await start();
     const device = await owner.device();
