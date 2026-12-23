@@ -21,10 +21,10 @@ const BEFORE: { was: string; reach(): boolean }[] = [
   { was: 'Chat actions (read-only session): Export', reach: () => ids({ ...live, readOnlySession: true }).includes('export') },
   { was: 'Chat actions (read-only session): Share link', reach: () => ids({ ...live, readOnlySession: true }).includes('share') },
   { was: 'Terminal mode (app bar button)', reach: () => ids(live).includes('terminal') },
-  { was: 'Details (header button)', reach: () => headerControls({ compact: false, titled: true, viewable: true }).includes('details') && headerControls({ compact: true, titled: false, viewable: true }).includes('details') },
-  { was: 'Sessions (header button, phone)', reach: () => headerControls({ compact: true, titled: true, viewable: true }).includes('sessions') },
-  { was: 'Chat actions (header button)', reach: () => headerControls({ compact: false, titled: true, viewable: true }).includes('more') },
-  { was: 'the transcript tools and the activity mode (above the thread)', reach: () => headerControls({ compact: false, titled: false, viewable: true }).includes('view') },
+  { was: 'Details (header button)', reach: () => headerControls({ compact: false, listed: true, titled: true, viewable: true }).includes('details') && headerControls({ compact: true, listed: false, titled: false, viewable: true }).includes('details') },
+  { was: 'Sessions (header button, phone)', reach: () => headerControls({ compact: true, listed: false, titled: true, viewable: true }).includes('sessions') },
+  { was: 'Chat actions (header button)', reach: () => headerControls({ compact: false, listed: true, titled: true, viewable: true }).includes('more') },
+  { was: 'the transcript tools and the activity mode (above the thread)', reach: () => headerControls({ compact: false, listed: true, titled: false, viewable: true }).includes('view') },
 ];
 
 describe('every control the header had is still reachable', () => {
@@ -39,17 +39,17 @@ describe('every control the header had is still reachable', () => {
 
 describe('the header', () => {
   test('is New chat, Details, View and More on a large screen; on a phone Sessions, Details, View and More, with no room for New chat beside the name', () => {
-    expect(headerControls({ compact: false, titled: true, viewable: true })).toEqual(['new', 'details', 'view', 'more']);
-    expect(headerControls({ compact: true, titled: true, viewable: true })).toEqual(['sessions', 'details', 'view', 'more']);
+    expect(headerControls({ compact: false, listed: true, titled: true, viewable: true })).toEqual(['new', 'details', 'view', 'more']);
+    expect(headerControls({ compact: true, listed: false, titled: true, viewable: true })).toEqual(['sessions', 'details', 'view', 'more']);
   });
 
   test('has no New chat and no More menu before the chat has a session: it is a new chat already', () => {
-    expect(headerControls({ compact: false, titled: false, viewable: true })).toEqual(['details', 'view']);
-    expect(headerControls({ compact: true, titled: false, viewable: true })).toEqual(['sessions', 'details', 'view']);
+    expect(headerControls({ compact: false, listed: true, titled: false, viewable: true })).toEqual(['details', 'view']);
+    expect(headerControls({ compact: true, listed: false, titled: false, viewable: true })).toEqual(['sessions', 'details', 'view']);
   });
 
   test('has no View menu in a Fast chat, which has no activity and no transcript tools', () => {
-    expect(headerControls({ compact: false, titled: true, viewable: false })).toEqual(['new', 'details', 'more']);
+    expect(headerControls({ compact: false, listed: true, titled: true, viewable: false })).toEqual(['new', 'details', 'more']);
   });
 });
 

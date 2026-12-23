@@ -1,6 +1,7 @@
 // What Talk remembers about this device: whether the Details panel is open beside (or, on a tablet, over) the conversation. It is closed until the owner opens it.
 import { useSyncExternalStore } from 'react';
 import { detailsLayout } from './talk-details.ts';
+import { sessionsLayout, type SessionsLayout } from './talk-sessions.ts';
 
 const KEY = 'caduceus.talk';
 
@@ -35,6 +36,11 @@ const onResize = (notify: () => void) => {
   window.addEventListener('resize', notify);
   return () => window.removeEventListener('resize', notify);
 };
+
+/** Where the sessions list is at this window width. It re-renders only when that changes. */
+export function useSessionsLayout(): SessionsLayout {
+  return useSyncExternalStore(onResize, () => sessionsLayout(window.innerWidth));
+}
 
 /** Where Details opens at this window width: a sheet, an overlay or a column. It re-renders only when that changes. */
 export function useDetailsLayout(): ReturnType<typeof detailsLayout> {

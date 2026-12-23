@@ -18,11 +18,11 @@ export type HeaderControl = 'new' | 'sessions' | 'details' | 'view' | 'more';
 
 /**
  * The buttons in the header, in order: New chat once the chat has a session (before that it is a new chat already) and only above a phone's width (a phone has no
- * room for it beside the agent's name: its agent strip starts a new chat), Sessions only on a phone (where the list is a sheet), View unless the chat is a Fast one
+ * room for it beside the agent's name: its agent strip starts a new chat), Sessions first wherever the list is not `listed` in a column beside the conversation, View unless the chat is a Fast one
  * (no agent activity, no transcript to work on), and More only once the chat has a session to act on.
  */
-export function headerControls({ compact, titled, viewable }: { compact: boolean; titled: boolean; viewable: boolean }): HeaderControl[] {
-  return [...(titled && !compact ? ['new' as const] : []), ...(compact ? ['sessions' as const] : []), 'details', ...(viewable ? ['view' as const] : []), ...(titled ? ['more' as const] : [])];
+export function headerControls({ compact, listed, titled, viewable }: { compact: boolean; listed: boolean; titled: boolean; viewable: boolean }): HeaderControl[] {
+  return [...(listed ? [] : ['sessions' as const]), ...(titled && !compact ? ['new' as const] : []), 'details', ...(viewable ? ['view' as const] : []), ...(titled ? ['more' as const] : [])];
 }
 
 export type ThreadActionId = 'rename' | 'pin' | 'task' | 'archive' | 'regenerate-title' | 'fork' | 'undo' | 'handoff-summary' | 'branch' | 'export' | 'share' | 'terminal';

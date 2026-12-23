@@ -11,7 +11,7 @@ import { Icon } from '../../icons.tsx';
 import { Sheet } from '../../overlays/Sheet.tsx';
 import { fetchTiered } from '../../tiered.ts';
 import { AppLink, useAddressReplace, useAppNavigate } from '../../shell/navigation.tsx';
-import { useSizeClass } from '../../shell/use-size-class.ts';
+import { useSessionsLayout } from './talk-prefs.ts';
 import { RadioGroup } from '../../shell/RadioGroup.tsx';
 import { PopoverMenu } from '../../shell/PopoverMenu.tsx';
 import { Term } from '../../shell/Term.tsx';
@@ -517,8 +517,8 @@ export function SessionsPane({ profile, activeId, scope = 'everyone' }: { profil
   );
   const [list, setList] = useState<SessionList>();
   const [choosing, setChoosing] = useState(false);
-  // On a phone the list is a sheet from the header's button; its header is then the sheet's own.
-  const compact = useSizeClass() === 'compact';
+  // Where the list is a sheet or a drawer from the header's button, its header is that layer's own.
+  const layered = useSessionsLayout() !== 'column';
   const kindLabel = useId();
   const [sheet, setSheet] = useState<Sheeted>();
   const [selecting, setSelecting] = useState(false);
@@ -660,7 +660,7 @@ export function SessionsPane({ profile, activeId, scope = 'everyone' }: { profil
   return (
     <section className="chat__list sl" aria-label={`Sessions of ${profile}`} data-density={density} {...pulling.handlers}>
       <div className="sl__top">
-        <h2 className={compact ? 'sr-only' : 'sl__title-text'}>Sessions</h2>
+        <h2 className={layered ? 'sr-only' : 'sl__title-text'}>Sessions</h2>
         <AppLink className="btn btn--ghost btn--icon sl__new" to="/chat/new" aria-label="New chat">
           <Icon name="plus" />
         </AppLink>

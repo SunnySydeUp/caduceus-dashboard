@@ -1,7 +1,7 @@
 // Talk's header (M8 #09): the agent's sigil with its state, its name, the session's title, a New chat button, a Details button, a View menu and a More menu. Nothing
 // else: the breadcrumb, the terminal button and the profile chip are gone from this screen's top bar, and what the header used to hold (Make this a task, the Chat
 // actions) is a line of the More menu. New chat starts a new chat with this agent; it is absent while the chat is new itself, and on a phone, where the agent
-// strip has it. On a phone a Sessions button opens the list as a sheet. What each button does is the screen's (`Chat.tsx`); the menu's lines are `talk-header.ts`'s.
+// strip has it. Where the list is not a column a Sessions button opens it (a drawer, or a sheet on a phone). What each button does is the screen's (`Chat.tsx`); the menu's lines are `talk-header.ts`'s.
 // The header stays under the app bar while the thread scrolls (`talk.css`), so that a button is never half behind the bar, and it tells the conversation how tall it is
 // (`--talk-header-h`) for what else sticks under it: the find bar, the Details column, the outline.
 import { Fragment, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
@@ -22,6 +22,8 @@ export interface TalkHeaderProps {
   /** Under the name: the session's title, and where it was forked from. */
   subtitle: ReactNode;
   compact: boolean;
+  /** The sessions list is a column beside the conversation, so the header needs no button for it. */
+  listed: boolean;
   /** Whether Details is open, and the id of the panel the button controls (a sheet has none until it is open). */
   detailsOpen: boolean;
   detailsControls: string;
@@ -39,8 +41,8 @@ export interface TalkHeaderProps {
 /** After this line the menu moves from what an owner does to a chat to everything else it can do. */
 const FIRST_GROUP_END: ThreadActionId = 'archive';
 
-export function TalkHeader({ profile, state, subtitle, compact, detailsOpen, detailsControls, detailsButton, waiting, onDetails, onSessions, view, menu }: TalkHeaderProps) {
-  const controls = headerControls({ compact, titled: menu !== undefined, viewable: view !== undefined });
+export function TalkHeader({ profile, state, subtitle, compact, listed, detailsOpen, detailsControls, detailsButton, waiting, onDetails, onSessions, view, menu }: TalkHeaderProps) {
+  const controls = headerControls({ compact, listed, titled: menu !== undefined, viewable: view !== undefined });
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const element = root.current;
@@ -71,16 +73,16 @@ export function TalkHeader({ profile, state, subtitle, compact, detailsOpen, det
         subtitle={subtitle}
         actions={
           <>
+            {controls.includes('sessions') && (
+              <button type="button" className="btn btn--ghost btn--icon btn--sm" aria-label="Sessions" aria-haspopup="dialog" onClick={onSessions}>
+                <Icon name="rows" />
+              </button>
+            )}
             {controls.includes('new') && (
               <AppLink className="btn btn--secondary btn--sm talk__new-button" to={`/chat/new?profile=${encodeURIComponent(profile)}`}>
                 <Icon name="plus" small />
                 <span className="talk__button-label">New chat</span>
               </AppLink>
-            )}
-            {controls.includes('sessions') && (
-              <button type="button" className="btn btn--ghost btn--icon btn--sm" aria-label="Sessions" aria-haspopup="dialog" onClick={onSessions}>
-                <Icon name="rows" />
-              </button>
             )}
             <button ref={detailsButton} type="button" className="btn btn--secondary btn--sm talk__details-button" aria-expanded={detailsOpen} aria-controls={detailsControls} onClick={onDetails}>
               <Icon name="sliders" small />

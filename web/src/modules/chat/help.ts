@@ -21,7 +21,7 @@ export const chatHelp: ModuleHelp = {
             'The line under the list counts the sessions (and the agents, with All agents). Compact view packs more rows into the screen.',
             'The list updates by itself when Hermes says its sessions changed, and stays where you were reading. Refresh (in More) reads it again; on a phone you can also pull the list down from its top.',
             'Long lists are read from Hermes a page at a time as you scroll.',
-            'On a phone the Sessions button in the header opens this list as a sheet, one tap from the conversation, and choosing a session opens it. On a larger screen the list stays on the left beside the conversation. With no sessions yet, the screen offers New chat, the plus button at the top of the list.',
+            'On a phone the Sessions button in the header opens this list as a sheet, one tap from the conversation, and choosing a session opens it. On a foldable or a small tablet (under 900 px wide) the same button opens it as a drawer from the left. On a wider screen the list stays on the left beside the conversation. With no sessions yet, the screen offers New chat, the plus button at the top of the list.',
           ],
         },
         { h: 'Organising sessions' },

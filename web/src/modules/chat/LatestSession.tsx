@@ -9,9 +9,9 @@ import { needsConnection } from '../../shell/link-memory.ts';
 import { AppLink, useAppNavigate } from '../../shell/navigation.tsx';
 import { PageHeader } from '../../shell/PageHeader.tsx';
 import { Sigil } from '../../shell/Sigil.tsx';
-import { useSizeClass } from '../../shell/use-size-class.ts';
 import { readHermes } from './read-hermes.ts';
 import { listPath, parseSessions, readSessionsView } from './sessions-model.ts';
+import { useSessionsLayout } from './talk-prefs.ts';
 import { latestSession, TALK_SCOPE } from './talk-sessions.ts';
 
 /** How many of the agent's newest sessions are read to find the newest conversation among them (a page of Hermes's list is at most 100). */
@@ -22,7 +22,7 @@ export function LatestSession({ profile }: { profile: string }) {
   const [failure, setFailure] = useState<PlainFailure>();
   const [attempt, setAttempt] = useState(0);
   const online = useOnline();
-  const size = useSizeClass();
+  const sessionsAt = useSessionsLayout();
   useEffect(() => {
     setFailure(undefined);
     // Offline the list cannot be asked for: the page waits, and reads it when the device is back (the banner says why, once).
@@ -42,8 +42,8 @@ export function LatestSession({ profile }: { profile: string }) {
     // The router's navigate changes with the address; opening the agent's newest conversation happens once for each agent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, online, attempt]);
-  // The list is a column from 600 px and a sheet on a phone, so only there is this pane the one place that can say the list could not be read.
-  const listBesideIt = size !== 'compact';
+  // Where the list is not a column beside it, this pane is the one place that can say the list could not be read.
+  const listBesideIt = sessionsAt === 'column';
   return (
     <section className="chat__conversation" aria-label="Conversation">
       <div className="talk__header">

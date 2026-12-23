@@ -1,11 +1,11 @@
 /* Chat (M1 #03): the list of the tab's profile and the conversation. Tokens only; logical properties throughout. */
 .chat { display: grid; gap: var(--cd-space-4); align-items: start; min-inline-size: 0; }
-.app:not([data-size="compact"]) .chat { grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); }
+.app .chat[data-listed] { grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); }
 /* The room a column beside the conversation may take: the window less the top bar and the page's own padding above and below. A taller column makes the page scroll
    by the difference, which puts the thread's header (the Details button) under the top bar. */
 .chat { --chat-column-h: calc(100dvh - var(--shell-top) - var(--cd-space-6) - var(--cd-space-16)); }
 .chat__list { display: grid; gap: var(--cd-space-3); min-inline-size: 0; }
-.app:not([data-size="compact"]) .chat__list { position: sticky; inset-block-start: calc(var(--shell-top) + var(--cd-space-4)); max-block-size: var(--chat-column-h); overflow-y: auto; }
+.app .chat[data-listed] > .chat__list { position: sticky; inset-block-start: calc(var(--shell-top) + var(--cd-space-4)); max-block-size: var(--chat-column-h); overflow-y: auto; }
 .chat__conversation { display: grid; gap: var(--cd-space-3); min-inline-size: 0; max-inline-size: var(--cd-chat-max); }
 .chat__none { align-self: center; justify-self: center; }
 .chat__body { display: grid; gap: var(--cd-space-4); align-items: start; min-inline-size: 0; }

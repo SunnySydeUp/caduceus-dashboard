@@ -29,7 +29,8 @@ import { DETAILS_ID, DETAILS_SHEET_ID, DetailsPanel } from './DetailsPanel.tsx';
 import { chatState, threadMenu, type ThreadActionId } from './talk-header.ts';
 import { setPinnedWithinLimit, useSessionFlags } from './use-session-flags.ts';
 import { LatestSession } from './LatestSession.tsx';
-import { setDetailsOpen, useDetailsLayout, useDetailsOpen } from './talk-prefs.ts';
+import { setDetailsOpen, useDetailsLayout, useDetailsOpen, useSessionsLayout } from './talk-prefs.ts';
+import { SessionsLayer } from './SessionsLayer.tsx';
 import { TALK_SCOPE } from './talk-sessions.ts';
 import type { WorkspaceView } from './talk-details.ts';
 import { useOnline } from '../../shell/connection.ts';
@@ -824,6 +825,7 @@ function Conversation({ profile, storedId, session }: { profile: string; storedI
   const detailsButton = useRef<HTMLButtonElement>(null);
   const findInput = useRef<HTMLInputElement>(null);
   const [sessionsSheet, setSessionsSheet] = useState(false);
+  const sessionsAt = useSessionsLayout();
   const [workView, setWorkView] = useState<WorkspaceView>();
   const member = useCrew().find((row) => row.profile === profile);
   const compact = size === 'compact';
@@ -900,6 +902,7 @@ function Conversation({ profile, storedId, session }: { profile: string; storedI
           </>
         }
         compact={compact}
+        listed={sessionsAt === 'column'}
         detailsOpen={detailsOpen}
         detailsControls={sheeted ? DETAILS_SHEET_ID : DETAILS_ID}
         detailsButton={detailsButton}
@@ -956,11 +959,11 @@ function Conversation({ profile, storedId, session }: { profile: string; storedI
           <div id={DETAILS_SHEET_ID}>{details}</div>
         </Sheet>
       )}
-      {/* A phone has no room for the sessions list beside the conversation: it is a sheet, one tap from the header. */}
-      {sessionsSheet && compact && (
-        <Sheet title={`Sessions of ${profile}`} detents={['full']} className="talk-sessions" onClose={() => setSessionsSheet(false)}>
+      {/* Without room for the sessions list beside the conversation it is one tap from the header: a sheet on a phone, a drawer on a foldable or a small tablet. */}
+      {sessionsSheet && sessionsAt !== 'column' && (
+        <SessionsLayer as={sessionsAt} profile={profile} onClose={() => setSessionsSheet(false)}>
           <SessionsPane profile={profile} activeId={storedId} scope={TALK_SCOPE} />
-        </Sheet>
+        </SessionsLayer>
       )}
       <FastLeaveGuard />
       <div className="chat__body" data-outline={large ? (wide ? 'side' : 'fold') : undefined} data-context={layout === 'column' && panelOpen ? '' : undefined}>
@@ -1076,7 +1079,7 @@ function ConversationGate({ profile, storedId }: { profile: string; storedId: st
   return <Conversation profile={profile} storedId={storedId} session={session} />;
 }
 
-/** Talk: an agent's newest conversation, with its sessions listed beside it (a column; on a phone a sheet) and its Details. Without a session in the address it opens the latest one. */
+/** Talk: an agent's newest conversation, with its sessions listed beside it (a column; with less room a drawer or a sheet) and its Details. Without a session in the address it opens the latest one. */
 export function Chat() {
   const { id } = useParams({ strict: false }) as { id?: string };
   useEffect(() => {
@@ -1084,8 +1087,7 @@ export function Chat() {
   }, []);
   const isNew = useRouteInfo().pathname === '/chat/new';
   const { effective } = useProfileScope();
-  const size = useSizeClass();
-  const compact = size === 'compact';
+  const listed = useSessionsLayout() === 'column';
   const { mode } = useSearch({ strict: false }) as { mode?: unknown };
   const profile = effective?.name;
   const conversation = isNew || id !== undefined;
@@ -1098,8 +1100,8 @@ export function Chat() {
   }
   return (
     <>
-      <div className="chat" data-conversation={conversation ? '' : undefined}>
-      {!compact && <SessionsPane profile={profile} activeId={storedId} scope={TALK_SCOPE} />}
+      <div className="chat" data-conversation={conversation ? '' : undefined} data-listed={listed ? '' : undefined}>
+      {listed && <SessionsPane profile={profile} activeId={storedId} scope={TALK_SCOPE} />}
       {terminal ? (
         <Suspense fallback={<section className="chat__conversation" aria-label="Conversation in terminal mode"><p className="subtle" role="status">Opening the terminal…</p></section>}>
           <TerminalMode key={`${profile}/${storedId}`} profile={profile} storedId={storedId} />
