@@ -104,7 +104,7 @@ import { NEW_CHAT } from '@caduceus/contracts/chat-drafts';
 import './chat.css';
 import { loadChatBehaviour, playCompletionSound, sendsMessage, useChatBehaviour, useSendKey } from './chat-behaviour.ts';
 
-const NO_CHAT: ChatState = { storedId: undefined, messages: [], turn: undefined, running: false, title: undefined, syncing: false, catchingUp: false, error: undefined, hasOlder: false, hasNewer: false, loadingMore: false, focusId: undefined, todos: [], subagents: [], usage: undefined, yolo: false, cwd: undefined, model: undefined, provider: undefined, reasoning: undefined, requests: [], settled: [], clarifyTimeoutS: 3600, steers: [], queue: [], queuePaused: false, sideTasks: [], goal: undefined, notes: [], forkedFrom: undefined, readOnly: false };
+const NO_CHAT: ChatState = { storedId: undefined, saved: false, messages: [], turn: undefined, running: false, title: undefined, syncing: false, catchingUp: false, error: undefined, hasOlder: false, hasNewer: false, loadingMore: false, focusId: undefined, todos: [], subagents: [], usage: undefined, yolo: false, cwd: undefined, model: undefined, provider: undefined, reasoning: undefined, requests: [], settled: [], clarifyTimeoutS: 3600, steers: [], queue: [], queuePaused: false, sideTasks: [], goal: undefined, notes: [], forkedFrom: undefined, readOnly: false };
 
 /** A hands-free conversation that stopped because something went wrong says why. */
 const handsFreeEnded = (reason: string | undefined): void => {
@@ -577,12 +577,12 @@ function Conversation({ profile, storedId, session }: { profile: string; storedI
     return () => watch.disconnect();
   }, [layout, panelOpen]);
 
-  // A new chat that has sent its first message is a stored session now: its address says which. Not before the message is on its way: attachments need the session
-  // first, and a page that moved on then would lose what the owner is still composing if Hermes refused one of them.
+  // A new chat that has sent its first message is a stored session now: its address says which. Not before Hermes has saved it: the address asks Hermes for the
+  // session first, and would say the conversation no longer exists. A message Hermes refused leaves the page, and what the owner wrote, where they are.
   const started = state.turn !== undefined || state.messages.length > 0;
   useEffect(() => {
-    if (storedId === undefined && state.storedId !== undefined && started) void navigate(`/chat/${state.storedId}`, { replace: true });
-  }, [storedId, state.storedId, started, navigate]);
+    if (storedId === undefined && state.storedId !== undefined && state.saved) void navigate(`/chat/${state.storedId}`, { replace: true });
+  }, [storedId, state.storedId, state.saved, navigate]);
 
   // "Make this a task" needs a stored session to point at, and it starts a change in Hermes, so read-only mode has none of it.
   const readOnly = useReadOnly();

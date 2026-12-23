@@ -133,6 +133,8 @@ export type SlashOutcome = { kind: 'noted' } | { kind: 'prefill'; text: string }
 export interface ChatState {
   /** The stored session id (Hermes's), once the chat has a session. */
   storedId: string | undefined;
+  /** Hermes has written the session down, so its address opens. A new chat has its id before that: Hermes saves the session as it takes the first prompt, and says 404 for it until then. */
+  saved: boolean;
   /** What Hermes's transcript holds. */
   messages: ChatMessage[];
   turn: ChatTurn | undefined;
@@ -373,7 +375,7 @@ export function createChat(connection: ChatConnection, options: ChatOptions = {}
   const timers = options.timers ?? { setTimeout: (run, ms) => setTimeout(run, ms), clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>) };
   const storage = options.queueStorage ?? deviceStorage();
   const saved = readQueue(storage, options.profile, options.storedId);
-  const store = createStore<ChatState>({ storedId: options.storedId, messages: [], turn: undefined, running: false, title: undefined, syncing: false, catchingUp: false, error: undefined, hasOlder: false, hasNewer: false, loadingMore: false, focusId: options.focus ?? options.around, todos: [], subagents: [], usage: undefined, cwd: options.cwd, model: undefined, provider: undefined, reasoning: undefined, yolo: false, requests: [], settled: [], clarifyTimeoutS: DEFAULT_CLARIFY_TIMEOUT_S, steers: [], queue: saved.queue, queuePaused: saved.paused, sideTasks: [], goal: undefined, notes: [...(keptNotes.state.byChat[notesKey(options.profile, options.storedId) ?? ''] ?? [])], forkedFrom: undefined, readOnly: options.readOnly === true });
+  const store = createStore<ChatState>({ storedId: options.storedId, saved: options.storedId !== undefined, messages: [], turn: undefined, running: false, title: undefined, syncing: false, catchingUp: false, error: undefined, hasOlder: false, hasNewer: false, loadingMore: false, focusId: options.focus ?? options.around, todos: [], subagents: [], usage: undefined, cwd: options.cwd, model: undefined, provider: undefined, reasoning: undefined, yolo: false, requests: [], settled: [], clarifyTimeoutS: DEFAULT_CLARIFY_TIMEOUT_S, steers: [], queue: saved.queue, queuePaused: saved.paused, sideTasks: [], goal: undefined, notes: [...(keptNotes.state.byChat[notesKey(options.profile, options.storedId) ?? ''] ?? [])], forkedFrom: undefined, readOnly: options.readOnly === true });
   const readHistory = options.history ?? (async (path: string) => {
     const response = await fetch(path);
     if (!response.ok) throw new Error(`GET ${path}: HTTP ${response.status}`);
@@ -858,6 +860,8 @@ export function createChat(connection: ChatConnection, options: ChatOptions = {}
         await sync();
         await submit();
       });
+      // Hermes writes the session's row while it takes the prompt: it answers 404 for the session until then.
+      store.set({ saved: true });
       queued = undefined;
       return true;
     } catch (error) {

@@ -91,6 +91,34 @@ describe('a new chat, in front of the real Hermes', () => {
     await defaultList.until((state) => state.loaded);
     expect(defaultList.state.items).toEqual([]);
   });
+
+  test('a new chat\'s address is for Hermes to open only once Hermes has saved the session: until then it answers 404 for it, and the page would say the conversation is gone', async () => {
+    const { page } = await openPage();
+    // The profile already has a session (as the owner's does): a profile with none answers 503 instead of 404.
+    const earlier = openChat(page, { profile: 'work' });
+    chats.push(earlier);
+    await earlier.send('Earlier');
+    await earlier.until((state) => !state.running && state.turn === undefined && state.messages.length === 2);
+    const chat = openChat(page, { profile: 'work' });
+    chats.push(chat);
+    const reply = llm.nextReply({ chunks: ['one ', 'two ', 'three'], pauseAfter: 1 });
+
+    // Every state the screen could move to the session's address in: what the address asks Hermes for must be there.
+    const readable: Promise<unknown>[] = [];
+    let moved = 0;
+    chat.subscribe(() => {
+      const { storedId, saved } = chat.state;
+      if (storedId === undefined || !saved) return;
+      moved += 1;
+      readable.push(page.rest(`/api/sessions/${encodeURIComponent(storedId)}?profile=work`));
+    });
+    await chat.send('Count');
+    await reply.paused;
+    expect(chat.state.storedId).toBeDefined();
+    expect(chat.state.saved).toBe(true);
+    expect(moved).toBeGreaterThan(0);
+    await expect(Promise.all(readable)).resolves.toBeDefined();
+  });
 });
 
 describe('stopping a turn', () => {
